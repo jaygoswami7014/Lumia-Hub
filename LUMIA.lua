@@ -11,7 +11,7 @@
 ]]
 
 local CONFIG = {
-	VERSION = "0.2.0",
+	VERSION = "0.2.1",
 	-- upload the LH png as a decal/asset then paste the id here as "rbxassetid://1234567890"
 	-- nil = procedural LH monogram drawn from UI shapes
 	LOGO_ASSET_ID = nil,
@@ -152,6 +152,55 @@ local function gradient(obj, c1, c2, rot)
 	g.Rotation = rot or 0
 	g.Parent = obj
 	return g
+end
+
+-- LUMIA mark: dark rounded tile, crimson border, corner brackets, slanted gradient LH
+local MARK_PINK = Color3.fromRGB(255, 92, 122)
+local MARK_CRIMSON = Color3.fromRGB(198, 14, 55)
+
+local function markBar(parent, S, cx, cy, len, thick, rot, color, z)
+	local b = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(cx * S, cy * S),
+		Size = UDim2.fromOffset(len * S, thick * S),
+		BackgroundColor3 = color,
+		BorderSizePixel = 0,
+		Rotation = rot or 0,
+		ZIndex = z or 2,
+	}, parent)
+	corner(b, math.max(1, math.floor(thick * S / 2)))
+	return b
+end
+
+local function drawLogo(parent, S)
+	local box = new("Frame", { Name = "Logo", Size = UDim2.fromOffset(S, S), BackgroundColor3 = Color3.fromRGB(23, 9, 15), BorderSizePixel = 0, ZIndex = 1 }, parent)
+	corner(box, math.floor(S * 0.22))
+	stroke(box, MARK_CRIMSON, math.max(1, S * 0.015), 0.15)
+	gradient(box, Color3.fromRGB(45, 14, 25), Color3.fromRGB(15, 7, 11), 100)
+	-- top-left bracket (horizontal bar + diagonal down-left)
+	markBar(box, S, 0.335, 0.132, 0.25, 0.03, 0, MARK_PINK, 2)
+	markBar(box, S, 0.158, 0.241, 0.245, 0.03, -65, MARK_PINK, 2)
+	-- bottom-right bracket (horizontal bar + diagonal up-right)
+	markBar(box, S, 0.662, 0.867, 0.24, 0.03, 0, MARK_PINK, 2)
+	markBar(box, S, 0.836, 0.756, 0.25, 0.03, -64, MARK_PINK, 2)
+	-- extrusion shadow behind the letters
+	local sh = new("TextLabel", { Size = UDim2.new(1, 0, 1, 0), Position = UDim2.fromOffset(S * 0.028, S * 0.034), BackgroundTransparency = 1, Text = "LH", Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = Color3.fromRGB(78, 13, 34), Rotation = -10, ZIndex = 2 }, box)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, S * 0.13)
+	pad.PaddingRight = UDim.new(0, S * 0.13)
+	pad.PaddingTop = UDim.new(0, S * 0.2)
+	pad.PaddingBottom = UDim.new(0, S * 0.2)
+	pad.Parent = sh
+	-- slanted letters with pink -> crimson gradient
+	local txt = new("TextLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Text = "LH", Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = Color3.fromRGB(255, 255, 255), Rotation = -10, ZIndex = 3 }, box)
+	local pad2 = Instance.new("UIPadding")
+	pad2.PaddingLeft = UDim.new(0, S * 0.13)
+	pad2.PaddingRight = UDim.new(0, S * 0.13)
+	pad2.PaddingTop = UDim.new(0, S * 0.2)
+	pad2.PaddingBottom = UDim.new(0, S * 0.2)
+	pad2.Parent = txt
+	gradient(txt, MARK_PINK, MARK_CRIMSON, 55)
+	return box
 end
 
 -- forward decls
@@ -639,17 +688,9 @@ if CONFIG.LOGO_ASSET_ID then
 	addShadow(orb, 22, 2, 0.76)
 	orbHit = orb
 else
-	orb = new("Frame", { Name = "Orb", Size = UDim2.fromOffset(ORB, ORB), Position = UDim2.fromOffset(orbX, orbY), BackgroundColor3 = COL.dark, BorderSizePixel = 0, ZIndex = 70 }, gui)
-	corner(orb, 16)
-	stroke(orb, COL.accent, 1.5, 0.3)
+	orb = new("Frame", { Name = "Orb", Size = UDim2.fromOffset(ORB, ORB), Position = UDim2.fromOffset(orbX, orbY), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 70 }, gui)
 	addShadow(orb, 22, 2, 0.76)
-	gradient(orb, Color3.fromRGB(44, 16, 27), Color3.fromRGB(16, 7, 11), 135)
-	local b1 = new("Frame", { Size = UDim2.fromOffset(16, 3), Position = UDim2.fromOffset(9, 8), BackgroundColor3 = COL.accentBright, BorderSizePixel = 0, ZIndex = 72 }, orb)
-	corner(b1, 2)
-	local b2 = new("Frame", { Size = UDim2.fromOffset(9, 3), Position = UDim2.fromOffset(28, 8), BackgroundColor3 = COL.accentDark, BorderSizePixel = 0, ZIndex = 72 }, orb)
-	corner(b2, 2)
-	local mono = new("TextLabel", { Size = UDim2.new(1, 0, 1, 0), Position = UDim2.fromOffset(0, 5), BackgroundTransparency = 1, Text = "LH", Font = Enum.Font.GothamBlack, TextSize = 24, TextColor3 = Color3.fromRGB(255, 255, 255), Rotation = -7, ZIndex = 73 }, orb)
-	gradient(mono, Color3.fromRGB(255, 132, 162), Color3.fromRGB(225, 29, 72), 35)
+	drawLogo(orb, ORB)
 	orbHit = new("TextButton", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 74 }, orb)
 end
 
@@ -661,12 +702,8 @@ addShadow(win, 30, 2, 0.8)
 
 -- header
 local header = new("Frame", { Size = UDim2.new(1, 0, 0, 56), BackgroundTransparency = 1, Active = true, ZIndex = 6 }, win)
-local hLogo = new("Frame", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(16, 11), BackgroundColor3 = COL.dark, BorderSizePixel = 0, ZIndex = 7 }, header)
-corner(hLogo, 9)
-stroke(hLogo, COL.accent, 1, 0.35)
-gradient(hLogo, Color3.fromRGB(40, 15, 25), Color3.fromRGB(16, 7, 11), 135)
-local hLogoText = new("TextLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Text = "LH", Font = Enum.Font.GothamBlack, TextSize = 14, TextColor3 = Color3.fromRGB(255, 255, 255), Rotation = -7, ZIndex = 8 }, hLogo)
-gradient(hLogoText, Color3.fromRGB(255, 132, 162), Color3.fromRGB(225, 29, 72), 35)
+local hLogo = new("Frame", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(16, 11), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 7 }, header)
+drawLogo(hLogo, 34)
 new("TextLabel", { Position = UDim2.fromOffset(60, 9), Size = UDim2.fromOffset(200, 22), BackgroundTransparency = 1, Text = "LUMIA", Font = Enum.Font.GothamBlack, TextSize = 17, TextColor3 = COL.text, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 }, header)
 new("TextLabel", { Position = UDim2.fromOffset(60, 30), Size = UDim2.fromOffset(280, 16), BackgroundTransparency = 1, Text = "Steal An Egg  ·  v" .. VERSION, Font = Enum.Font.Gotham, TextSize = 11, TextColor3 = COL.muted, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 }, header)
 local closeBtn = new("TextButton", { Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -42, 0, 14), BackgroundColor3 = COL.panel, Text = "×", TextColor3 = COL.muted, Font = Enum.Font.GothamBold, TextSize = 18, AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 8 }, header)
