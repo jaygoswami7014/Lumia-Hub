@@ -1,21 +1,18 @@
-# LUMIA Hub
+# LUMIA — Steal An Egg
 
-Base repo connected. Modules will be added on operator spec.
+Public loader:
 
-## Run (paste in executor)
+``lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/jaygoswami7014/Lumia-Hub/main/LUMIA.lua"))()
+``
 
-```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/jaygoswami7014/Lumia-Hub/main/LUMIAHub"))()
-```
+## v0.2.0
+- Floating draggable LH orb (click = open/close window)
+- Light theme GUI (white + crimson/pink), draggable header
+- 2 icon categories with hover tooltips: **Steal An Egg** and **Player**
+- Steal An Egg: Anti Guard, Anti Trap, Anti Hit, Invisible
+- Player: Walk Speed (slider), Jump Power (slider), Infinite Jump, Anti AFK
 
-## Files
-
-| file | role |
-|---|---|
-| `LUMIAHub` | tiny loader — fetches and runs `LUMIA.lua` |
-| `LUMIA.lua` | hub base (connection check only, no modules yet) |
-
-## What the base does
-
-- Prints `[LUMIA] connected · v0.1.0 · executor: <name> · place: <PlaceId>`
-- Stores `getgenv().LUMIA` (version, executor, userId, placeId, gameId, jobId, loadedAt)
+## Custom logo
+Upload the LH png as a Roblox decal, then set `LOGO_ASSET_ID = 1234567890` in `CONFIG` at the top of `LUMIA.lua`.
+`nil` draws the procedural LH orb.
